@@ -1,0 +1,14 @@
+{
+  "name": "nachbar-mvp",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter @nachbar/api dev",
+    "build": "pnpm --recursive build",
+    "lint": "pnpm --recursive lint"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}

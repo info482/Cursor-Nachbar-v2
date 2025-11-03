@@ -1,0 +1,40 @@
+﻿# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Testing
+coverage/
+
+# Production
+dist/
+build/
+.next/
+out/
+
+# Environment Variables
+.env
+.env*.local
+.env.production
+
+# Debug
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Prisma
+apps/api/prisma/migrations/
+
+# Docker
+docker-compose.override.yml
+
+# Build artifacts
+*.tsbuildinfo
