@@ -1,0 +1,151 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [postgis]
+}
+
+// ==================== ENUMS ====================
+
+enum KycStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum ListingStatus {
+  DRAFT
+  ACTIVE
+  BOOKED
+  INACTIVE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+// ==================== MODELS ====================
+
+model User {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  name             String
+  passwordHash     String    @map("password_hash")
+  kycStatus        KycStatus @default(PENDING) @map("kyc_status")
+  stripeAccountId  String?   @map("stripe_account_id")
+  stripeCustomerId String?   @map("stripe_customer_id")
+  emailVerified    Boolean   @default(false) @map("email_verified")
+  phoneNumber      String?   @map("phone_number")
+  avatarUrl        String?   @map("avatar_url")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  listings         Listing[]
+  bookingsAsHost   Booking[] @relation("HostBookings")
+  bookingsAsRenter Booking[] @relation("RenterBookings")
+  reviewsGiven     Review[]  @relation("ReviewsGiven")
+  reviewsReceived  Review[]  @relation("ReviewsReceived")
+  refreshTokens    RefreshToken[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String   @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model Listing {
+  id          String        @id @default(cuid())
+  userId      String        @map("user_id")
+  title       String
+  description String        @db.Text
+  sizeM2      Float         @map("size_m2")
+  priceMonth  Int           @map("price_month") // in cents
+  address     String
+  city        String
+  postalCode  String        @map("postal_code")
+  country     String        @default("DE")
+  lat         Float
+  lng         Float
+  photos      String[]      @default([])
+  status      ListingStatus @default(DRAFT)
+  features    String[]      @default([]) // z.B. ["climate_controlled", "security_camera", "24h_access"]
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  // Relations
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([lat, lng])
+  @@index([city])
+  @@map("listings")
+}
+
+model Booking {
+  id                    String        @id @default(cuid())
+  listingId             String        @map("listing_id")
+  renterId              String        @map("renter_id")
+  hostId                String        @map("host_id")
+  startDate             DateTime      @map("start_date")
+  months                Int
+  endDate               DateTime      @map("end_date")
+  status                BookingStatus @default(PENDING)
+  monthlyPrice          Int           @map("monthly_price") // in cents
+  platformFee           Int           @map("platform_fee") // in cents (15% default)
+  totalAmount           Int           @map("total_amount") // in cents
+  stripePaymentIntentId String?       @map("stripe_payment_intent_id")
+  createdAt             DateTime      @default(now()) @map("created_at")
+  updatedAt             DateTime      @updatedAt @map("updated_at")
+
+  // Relations
+  listing Listing  @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  renter  User     @relation("RenterBookings", fields: [renterId], references: [id], onDelete: Restrict)
+  host    User     @relation("HostBookings", fields: [hostId], references: [id], onDelete: Restrict)
+  reviews Review[]
+
+  @@index([listingId])
+  @@index([renterId])
+  @@index([hostId])
+  @@index([status])
+  @@map("bookings")
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  bookingId  String   @map("booking_id")
+  reviewerId String   @map("reviewer_id")
+  revieweeId String   @map("reviewee_id")
+  rating     Int // 1-5
+  comment    String?  @db.Text
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  // Relations
+  booking  Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  reviewer User    @relation("ReviewsGiven", fields: [reviewerId], references: [id], onDelete: Cascade)
+  reviewee User    @relation("ReviewsReceived", fields: [revieweeId], references: [id], onDelete: Cascade)
+
+  @@unique([bookingId, reviewerId])
+  @@index([revieweeId])
+  @@map("reviews")
+}

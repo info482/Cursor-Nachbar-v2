@@ -26,10 +26,16 @@ export class AuthService {
 
     const passwordHash = await bcrypt.hash(dto.password, 12);
 
+    // Capitalize name
+    const capitalizedName = dto.name
+      .split(' ')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+
     const user = await this.prisma.user.create({
       data: {
         email: dto.email,
-        name: dto.name,
+        name: capitalizedName,
         passwordHash,
       },
     });
@@ -103,6 +109,18 @@ export class AuthService {
   async logout(refreshToken: string) {
     await this.prisma.refreshToken.deleteMany({
       where: { token: refreshToken },
+    });
+  }
+
+  async getUserById(userId: string) {
+    return this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        kycStatus: true,
+      }
     });
   }
 

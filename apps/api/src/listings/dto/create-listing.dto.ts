@@ -1,76 +1,75 @@
 ﻿import {
   IsString,
+  IsNotEmpty,
   IsNumber,
   IsArray,
   IsOptional,
-  MinLength,
-  MaxLength,
+  IsEnum,
   Min,
   Max,
-  IsEnum,
+  MinLength,
 } from 'class-validator';
 import { ListingStatus } from '@prisma/client';
 
 export class CreateListingDto {
   @IsString()
-  @MinLength(5)
-  @MaxLength(100)
+  @IsNotEmpty()
+  @MinLength(2)
   title: string;
 
   @IsString()
-  @MinLength(20)
-  @MaxLength(2000)
+  @IsNotEmpty()
+  @MinLength(5)
   description: string;
 
   @IsNumber()
-  @Min(0.5)
-  @Max(500)
+  @Min(1)
   sizeM2: number;
 
   @IsNumber()
-  @Min(100)
+  @Min(10)
   priceMonth: number;
 
   @IsString()
-  @MinLength(5)
-  @MaxLength(200)
+  @IsNotEmpty()
   address: string;
 
   @IsString()
-  @MinLength(2)
-  @MaxLength(100)
+  @IsNotEmpty()
   city: string;
 
   @IsString()
-  @MinLength(4)
-  @MaxLength(10)
+  @IsNotEmpty()
   postalCode: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
+  @IsNotEmpty()
   country?: string;
 
+  @IsOptional()
   @IsNumber()
   @Min(-90)
   @Max(90)
-  lat: number;
+  lat?: number;
 
+  @IsOptional()
   @IsNumber()
   @Min(-180)
   @Max(180)
-  lng: number;
+  lng?: number;
 
+  @IsOptional()
   @IsArray()
   @IsString({ each: true })
-  @IsOptional()
   photos?: string[];
 
+  @IsOptional()
   @IsArray()
   @IsString({ each: true })
-  @IsOptional()
   features?: string[];
 
-  @IsEnum(ListingStatus)
   @IsOptional()
+  @IsEnum(ListingStatus)
   status?: ListingStatus;
 }

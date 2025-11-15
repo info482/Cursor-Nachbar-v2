@@ -15,13 +15,28 @@ export class ListingsService {
   constructor(private prisma: PrismaService) {}
 
   async create(userId: string, dto: CreateListingDto) {
-    return this.prisma.listing.create({
-      data: {
-        ...dto,
-        userId,
-        country: dto.country || 'DE',
-        status: dto.status || ListingStatus.DRAFT,
+    const data: any = {
+      title: dto.title,
+      description: dto.description,
+      sizeM2: dto.sizeM2,
+      priceMonth: dto.priceMonth,
+      address: dto.address,
+      city: dto.city,
+      postalCode: dto.postalCode,
+      country: dto.country || 'DE',
+      status: dto.status || ListingStatus.DRAFT,
+      user: {
+        connect: { id: userId },
       },
+    };
+
+    if (dto.lat !== undefined) data.lat = dto.lat;
+    if (dto.lng !== undefined) data.lng = dto.lng;
+    if (dto.photos && dto.photos.length > 0) data.photos = dto.photos;
+    if (dto.features && dto.features.length > 0) data.features = dto.features;
+
+    return this.prisma.listing.create({
+      data,
       include: {
         user: {
           select: {

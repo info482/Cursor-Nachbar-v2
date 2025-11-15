@@ -78,16 +78,16 @@ model Listing {
   title       String
   description String        @db.Text
   sizeM2      Float         @map("size_m2")
-  priceMonth  Int           @map("price_month") // in cents
+  priceMonth  Int           @map("price_month")
   address     String
   city        String
   postalCode  String        @map("postal_code")
   country     String        @default("DE")
-  lat         Float
-  lng         Float
+  lat         Float?
+  lng         Float?
   photos      String[]      @default([])
   status      ListingStatus @default(DRAFT)
-  features    String[]      @default([]) // z.B. ["climate_controlled", "security_camera", "24h_access"]
+  features    String[]      @default([])
   createdAt   DateTime      @default(now()) @map("created_at")
   updatedAt   DateTime      @updatedAt @map("updated_at")
 
@@ -111,9 +111,9 @@ model Booking {
   months                Int
   endDate               DateTime      @map("end_date")
   status                BookingStatus @default(PENDING)
-  monthlyPrice          Int           @map("monthly_price") // in cents
-  platformFee           Int           @map("platform_fee") // in cents (15% default)
-  totalAmount           Int           @map("total_amount") // in cents
+  monthlyPrice          Int           @map("monthly_price")
+  platformFee           Int           @map("platform_fee")
+  totalAmount           Int           @map("total_amount")
   stripePaymentIntentId String?       @map("stripe_payment_intent_id")
   createdAt             DateTime      @default(now()) @map("created_at")
   updatedAt             DateTime      @updatedAt @map("updated_at")
@@ -136,7 +136,7 @@ model Review {
   bookingId  String   @map("booking_id")
   reviewerId String   @map("reviewer_id")
   revieweeId String   @map("reviewee_id")
-  rating     Int // 1-5
+  rating     Int
   comment    String?  @db.Text
   createdAt  DateTime @default(now()) @map("created_at")
 
